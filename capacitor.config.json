@@ -1,0 +1,12 @@
+{
+  "appId": "store.brandretailcortex.app",
+  "appName": "Cortex Enterprise",
+  "webDir": "www",
+  "android": {
+    "webContentsDebuggingEnabled": false,
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
