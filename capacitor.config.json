@@ -1,6 +1,6 @@
 {
-  "appId": "store.brandretailcortex.app",
-  "appName": "Cortex Enterprise",
+  "appId": "store.brandretailcortex.vol2",
+  "appName": "BRC-TECH VOL2",
   "webDir": "www",
   "android": {
     "webContentsDebuggingEnabled": false,
