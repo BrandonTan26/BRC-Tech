@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>BrandRetailCortex.store - Client Portal</title>
+
+  <!-- PWA COMPATIBILITY -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#f5f3ff" id="metaThemeColor">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="logo.jpeg">
+
+  <!-- FONT & ICONS -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* =========================================
+       THEME 1: LIGHT MODE (VIOLET GRADIENT)
+       ========================================= */
+    :root {
+      --bg: #f5f3ff;
+      --card-bg: rgba(255, 255, 255, 0.7);
+      --card-border: rgba(139, 92, 246, 0.2);
+      --text: #1e1b4b;
+      --text-muted: #6b7280;
+      --accent-grad: linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%);
+      --primary: #8b5cf6;
+      --card-shadow: 0 10px 30px rgba(139, 92, 246, 0.08);
+      --input-bg: rgba(255, 255, 255, 0.9);
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --warning-text: #b45309;
+    }
+    
+    /* =========================================
+       THEME 2: DARK MODE (DEEP BLUE)
+       ========================================= */
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card-bg: rgba(30, 41, 59, 0.6);
+      --card-border: rgba(56, 189, 248, 0.15);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-grad: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+      --primary: #38bdf8;
+      --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      --input-bg: rgba(15, 23, 42, 0.8);
+      --warning-bg: rgba(245, 158, 11, 0.1);
+      --warning-border: rgba(245, 158, 11, 0.2);
+      --warning-text: #fbbf24;
+    }
+    
+    /* =========================================
+       THEME 3: NEON MODE (CYBERPUNK)
+       ========================================= */
+    [data-theme="neon"] {
+      --bg: #03050a;
+      --card-bg: rgba(10, 14, 25, 0.4);
+      --card-border: rgba(0, 242, 254, 0.2);
+      --text: #ffffff;
+      --text-muted: #8ea5c8;
+      --accent-grad: linear-gradient(135deg, #00f2fe 0%, #4facfe 50%, #9b51e0 100%);
+      --primary: #00f2fe;
+      --card-shadow: 0 10px 40px rgba(0, 242, 254, 0.1);
+      --input-bg: rgba(5, 8, 15, 0.8);
+      --warning-bg: rgba(245, 158, 11, 0.1);
+      --warning-border: rgba(245, 158, 11, 0.2);
+      --warning-text: #fbbf24;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; position: relative; transition: all 0.5s ease; }
+
+    body::before {
+      content: ""; position: fixed; top: -10%; left: 10%; width: 50vw; height: 50vw;
+      background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
+      opacity: 0.1; filter: blur(100px); pointer-events: none; z-index: 0;
+      animation: pulseGlow 6s infinite alternate; transition: all 0.5s ease;
+    }
+    @keyframes pulseGlow { 0% { opacity: 0.05; transform: scale(0.9); } 100% { opacity: 0.15; transform: scale(1.1); } }
+
+    #loadingScreen { position: fixed; inset: 0; background: var(--bg); z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; transition: 0.3s; }
+    
+    .top-nav {
+      background: var(--card-bg); border-bottom: 1px solid var(--card-border);
+      padding: 12px 20px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      transition: all 0.3s ease;
+    }
+    .brand-left { display: flex; align-items: center; gap: 12px; }
+    .brand-logo-nav { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; border: 1px solid var(--primary); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .brand-title { font-size: 14px; font-weight: 900; letter-spacing: 0.5px; }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .toggle-box { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 20px; display: flex; padding: 3px; gap: 3px; }
+    .togg-btn { background: none; border: none; color: var(--text-muted); padding: 6px 10px; border-radius: 16px; cursor: pointer; font-size: 12px; transition: 0.3s; }
+    .togg-btn.active { background: var(--accent-grad); color: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+
+    .portal-container { width: 100%; margin: 0 auto; padding: 20px; position: relative; z-index: 1; max-width: 1200px; }
+
+    #warningExpBanner {
+      background: var(--warning-bg); border: 1px solid var(--warning-border);
+      border-radius: 16px; padding: 14px 18px; margin-bottom: 20px; display: none;
+      align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    }
+    .warning-left { display: flex; align-items: center; gap: 10px; color: var(--warning-text); }
+    .real-img-small { width: 32px; height: 32px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+
+    .card-info {
+      background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 24px;
+      padding: 24px; margin-bottom: 30px; box-shadow: var(--card-shadow); backdrop-filter: blur(12px);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;
+    }
+    .kode-badge { background: rgba(139, 92, 246, 0.15); color: var(--primary); padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 800; border: 1px solid var(--card-border); }
+    [data-theme="dark"] .kode-badge { background: rgba(56, 189, 248, 0.15); }
+    [data-theme="neon"] .kode-badge { background: rgba(0, 242, 254, 0.15); }
+
+    .info-sewa-box {
+      background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 12px 16px; font-size: 12px; color: var(--text-muted); line-height: 1.6;
+    }
+
+    .modules-grid { display: grid; gap: 24px; width: 100%; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+
+    .module-card {
+      position: relative; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 28px; padding: 30px 24px; 
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      box-shadow: var(--card-shadow); backdrop-filter: blur(12px);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      overflow: hidden;
+    }
+
+    .module-card::before {
+      content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+      background: var(--accent-grad); opacity: 0; transition: 0.4s;
+    }
+
+    .module-card:hover {
+      transform: translateY(-8px); border-color: var(--primary);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1), 0 0 20px rgba(139, 92, 246, 0.2);
+    }
+    [data-theme="neon"] .module-card:hover { box-shadow: 0 20px 50px rgba(0, 242, 254, 0.2); }
+    .module-card:hover::before { opacity: 1; }
+
+    .real-icon-stage {
+      position: relative; width: 120px; height: 120px; margin-bottom: 24px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    
+    .real-mod-img {
+      width: 90px; height: 90px; object-fit: contain;
+      filter: drop-shadow(0 15px 15px rgba(0,0,0,0.25));
+      animation: floatImage 4s ease-in-out infinite;
+      position: relative; z-index: 2;
+    }
+    @keyframes floatImage { 
+      0% { transform: translateY(0px); } 
+      50% { transform: translateY(-12px); } 
+      100% { transform: translateY(0px); } 
+    }
+
+    .real-icon-stage::after {
+      content: ''; position: absolute; bottom: 0px; width: 70px; height: 10px;
+      background: var(--icon-glow, var(--primary)); filter: blur(15px); border-radius: 50%;
+      opacity: 0.6; animation: breatheGlow 4s ease-in-out infinite; z-index: 1;
+    }
+    @keyframes breatheGlow { 
+      0% { opacity: 0.4; transform: scale(0.9); } 
+      50% { opacity: 0.8; transform: scale(1.3); } 
+      100% { opacity: 0.4; transform: scale(0.9); } 
+    }
+
+    .mod-title { font-size: 20px; font-weight: 900; letter-spacing: 0.5px; margin-bottom: 8px; text-transform: uppercase; }
+    .mod-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; font-weight: 500; margin-bottom: 24px; padding: 0 10px; }
+
+    .kredensial-box {
+      width: 100%; background: var(--input-bg); border: 1px dashed var(--card-border);
+      border-radius: 14px; padding: 14px; margin-bottom: 20px;
+      display: flex; justify-content: space-between; font-size: 11px; font-weight: 700;
+    }
+
+    .btn-launch-modern {
+      width: 100%; background: rgba(139, 92, 246, 0.1); color: var(--primary);
+      border: 1px solid var(--primary); border-radius: 14px; padding: 14px;
+      font-weight: 800; font-size: 13px; cursor: pointer; text-transform: uppercase;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: all 0.3s;
+    }
+    [data-theme="dark"] .btn-launch-modern { background: rgba(56, 189, 248, 0.1); }
+    [data-theme="neon"] .btn-launch-modern { background: rgba(0, 242, 254, 0.1); }
+    
+    .module-card:hover .btn-launch-modern {
+      background: var(--accent-grad); color: #fff; border-color: transparent;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15); letter-spacing: 1px;
+    }
+
+    /* AUTH & MODALS */
+    #authContainer { width: 100%; max-width: 500px; margin: 40px auto; }
+    .auth-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 28px; padding: 30px; backdrop-filter: blur(12px); box-shadow: var(--card-shadow); }
+    .form-input { width: 100%; background: var(--input-bg); border: 1px solid var(--card-border); padding: 14px; border-radius: 12px; color: var(--text); outline: none; margin-bottom: 16px; font-size: 14px; transition: 0.3s; }
+    .form-input:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(139,92,246,0.1); }
+    .btn-auth { width: 100%; background: var(--accent-grad); color: #fff; border: none; padding: 16px; border-radius: 14px; font-weight: 800; cursor: pointer; transition: 0.3s; }
+    .btn-auth:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
+
+    #iframeViewerModal { position: fixed; inset: 0; background: var(--bg); z-index: 99998; display: none; flex-direction: column; }
+    .viewer-header { height: 60px; background: var(--card-bg); border-bottom: 1px solid var(--card-border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; backdrop-filter: blur(16px); }
+    .btn-viewer-back { background: var(--input-bg); border: 1px solid var(--card-border); color: var(--text); padding: 8px 16px; border-radius: 12px; cursor: pointer; font-weight: 800; font-size: 12px; transition: 0.2s; }
+    .btn-viewer-back:hover { background: var(--text); color: var(--bg); }
+    #internalFrame { width: 100%; height: calc(100vh - 60px); border: none; }
+  </style>
+</head>
+<body data-theme="light">
+
+  <div id="loadingScreen">
+    <img src="logo.jpeg" alt="Logo" style="width: 70px; height: 70px; border-radius: 18px; box-shadow: var(--card-shadow); margin-bottom: 10px;">
+    <!-- REAL IMAGE LOADING -->
+    <img src="https://img.icons8.com/fluency/96/artificial-intelligence.png" class="real-mod-img" style="width: 70px; height: 70px;">
+    <span style="font-size: 12px; letter-spacing: 3px; font-weight: 800; color: var(--primary);">INITIALIZING CORTEX...</span>
+  </div>
+
+  <header class="top-nav">
+    <div class="brand-left">
+      <img src="logo.jpeg" alt="Logo Brand" class="brand-logo-nav">
+      <span class="brand-title">CORTEX ENTERPRISE</span>
+    </div>
+    <div class="top-actions">
+      <div class="toggle-box">
+        <button class="togg-btn active theme-opt" onclick="setTheme('light', this)" title="Light Violet"><i class="fa-solid fa-sun"></i></button>
+        <button class="togg-btn theme-opt" onclick="setTheme('dark', this)" title="Dark Blue"><i class="fa-solid fa-moon"></i></button>
+        <button class="togg-btn theme-opt" onclick="setTheme('neon', this)" title="Neon Cyberpunk"><i class="fa-solid fa-bolt"></i></button>
+      </div>
+      <div id="headerUserInfo" style="display:none; align-items:center; gap:10px;">
+        <button onclick="handleLogout()" style="background:rgba(225,29,72,0.1); color:#e11d48; border:1px solid rgba(225,29,72,0.2); padding:8px 12px; border-radius:12px; cursor:pointer; font-weight:bold; transition:0.2s;"><i class="fa-solid fa-power-off"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <section id="authSection" class="portal-container">
+    <div id="authContainer">
+      <div style="text-align:center; margin-bottom: 30px;">
+        <img src="https://img.icons8.com/fluency/96/fingerprint.png" class="real-mod-img">
+        <h1 style="font-size: 28px; font-weight: 900; margin-top:10px;">Login <span style="color:var(--primary);">Gateway</span></h1>
+      </div>
+      <div class="auth-card">
+        <form id="formLogin" onsubmit="handleLogin(event)">
+          <input type="text" id="loginKode" class="form-input" placeholder="Masukkan ID Store..." required>
+          <input type="password" id="loginPin" class="form-input" placeholder="Security PIN ••••••" required>
+          <button type="submit" class="btn-auth">START SESSION</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <main id="portalDashboard" class="portal-container" style="display:none;">
+    
+    <div id="warningExpBanner">
+      <div class="warning-left">
+        <img src="https://img.icons8.com/fluency/48/box-important.png" class="real-img-small">
+        <div>
+          <strong style="display:block; font-size:13px;">Pemberitahuan Layanan</strong>
+          <span style="font-size:12px;" id="warningExpMsg">Masa sewa layanan akan segera berakhir.</span>
+        </div>
+      </div>
+      <div>
+        <span class="kode-badge" style="background:#fef3c7; color:#b45309; padding:6px 12px; font-size:12px;" id="badgeSisaHari">Sisa: - Hari</span>
+      </div>
+    </div>
+
+    <section class="card-info">
+      <div style="display:flex; align-items:center; gap:20px;">
+        <img src="https://img.icons8.com/fluency/96/shop.png" class="real-mod-img" style="width: 70px; height: 70px; animation-duration: 5s;">
+        <div>
+          <h2 style="font-size:24px; font-weight:900; text-transform:uppercase;" id="cardTokoName">TOKO</h2>
+          <div style="color:var(--text-muted); font-size:13px; font-weight:700; margin-top:4px;">
+            STORE ID: <span id="cardTokoKode" class="kode-badge">-</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="info-sewa-box">
+        <div style="margin-bottom: 4px;">
+          <i class="fa-solid fa-cube" style="color:var(--primary);"></i> Paket: <strong id="paketTxt" style="color:var(--text);">-</strong>
+        </div>
+        <div>
+          <i class="fa-regular fa-calendar-check" style="color:var(--primary);"></i> Berakhir: <strong id="tglBerakhir" style="color:var(--text);">-</strong>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div style="margin-bottom: 24px; display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="font-size:22px; font-weight:900;">ACTIVE MODULES</h2>
+        <span class="kode-badge" id="totalModulBadge">0 Nodes</span>
+      </div>
+
+      <!-- CONTAINER UNTUK MODULES -->
+      <div class="modules-grid" id="modulesContainer"></div>
+    </section>
+  </main>
+
+  <div id="iframeViewerModal">
+    <div class="viewer-header">
+      <button onclick="closeModuleViewer()" class="btn-viewer-back"><i class="fa-solid fa-arrow-left"></i> BACK</button>
+      <span style="font-weight:900; font-size:14px; letter-spacing:1px; color:var(--primary);" id="viewerModulTitle">MODUL</span>
+      <div style="display:flex; align-items:center; gap:6px; font-size:11px; font-weight:900; color:#10b981; background:rgba(16,185,129,0.1); padding:6px 12px; border-radius:8px;">
+        <i class="fa-solid fa-shield-halved"></i> SECURED
+      </div>
+    </div>
+    <div class="iframe-box">
+      <iframe id="internalFrame" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads allow-popups allow-modals"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzuN1LXzT2Jh963ob1LnxuxBdGsjzk6fNbP7hd-oggHZtHtiXuo9nAs47z1yrFqfOo1kQ/exec";
+    
+    let localDeviceId = localStorage.getItem("_brc_device_id") || ('DEV-' + Math.random().toString(36).substring(2, 9).toUpperCase());
+    localStorage.setItem("_brc_device_id", localDeviceId);
+
+    function setTheme(mode, elem) {
+      document.body.setAttribute('data-theme', mode);
+      document.querySelectorAll('.theme-opt').forEach(b => b.classList.remove('active'));
+      if (elem) elem.classList.add('active');
+      localStorage.setItem('_brc_theme', mode);
+      
+      const meta = document.getElementById('metaThemeColor');
+      if (mode === 'light') meta.content = '#f5f3ff';
+      if (mode === 'dark') meta.content = '#0f172a';
+      if (mode === 'neon') meta.content = '#03050a';
+    }
+
+    const savedTheme = localStorage.getItem('_brc_theme') || 'light';
+    const themeBtnMap = { 'light': 0, 'dark': 1, 'neon': 2 };
+    document.body.setAttribute('data-theme', savedTheme);
+    window.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.theme-opt')[themeBtnMap[savedTheme]].classList.add('active');
+    });
+
+    window.addEventListener('load', async () => {
+      const savedUser = localStorage.getItem('_brc_user');
+      if (savedUser) { 
+        const user = JSON.parse(savedUser);
+        updateDisplayDates(user); 
+        showDashboard(user); 
+      } else { 
+        document.getElementById('loadingScreen').style.display = 'none'; 
+      }
+    });
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      document.getElementById('loadingScreen').style.display = 'flex';
+      const payload = { kode_toko: document.getElementById('loginKode').value, pin: document.getElementById('loginPin').value, device_id: localDeviceId, device_info: navigator.userAgent };
+      try {
+        const res = await fetch(`${API_URL}?action=login`, { method: 'POST', body: JSON.stringify(payload) });
+        const resData = await res.json();
+        if (resData.success) {
+          localStorage.setItem('_brc_user', JSON.stringify(resData.user));
+          updateDisplayDates(resData.user);
+          showDashboard(resData.user);
+        } else alert(resData.message);
+      } catch(err) { alert("Koneksi gagal."); }
+      document.getElementById('loadingScreen').style.display = 'none';
+    }
+
+    function updateDisplayDates(user) {
+      const bannerWarning = document.getElementById('warningExpBanner');
+      if (user.durasi !== 'PERMANENT' && user.expired_at) {
+        const now = new Date();
+        const expDate = new Date(user.expired_at);
+        const diffDays = Math.ceil((expDate - now) / (1000 * 60 * 60 * 24));
+
+        if (diffDays <= 7 && diffDays > 0) {
+          bannerWarning.style.display = 'flex';
+          document.getElementById('badgeSisaHari').innerText = `Sisa: ${diffDays} Hari`;
+          document.getElementById('warningExpMsg').innerText = `Masa layanan tersisa ${diffDays} hari. Harap koordinasi dengan Admin.`;
+        } else {
+          bannerWarning.style.display = 'none';
+        }
+      } else {
+        bannerWarning.style.display = 'none';
+      }
+
+      if (user.durasi === 'PERMANENT') {
+        document.getElementById('tglBerakhir').innerText = 'Permanen (Tanpa Batas)';
+      } else {
+        const expFormatted = user.expired_at ? new Date(user.expired_at).toLocaleDateString('id-ID', {day:'numeric', month:'short', year:'numeric'}) : '-';
+        document.getElementById('tglBerakhir').innerText = expFormatted;
+      }
+      document.getElementById('paketTxt').innerText = user.durasi || "TRIAL/PRO";
+    }
+
+    async function showDashboard(user) {
+      document.getElementById('authSection').style.display = 'none';
+      document.getElementById('headerUserInfo').style.display = 'flex';
+      document.getElementById('portalDashboard').style.display = 'block';
+      
+      document.getElementById('cardTokoName').innerText = user.nama_toko;
+      document.getElementById('cardTokoKode').innerText = user.kode_toko;
+      
+      await loadModulesClient(user);
+      document.getElementById('loadingScreen').style.display = 'none';
+    }
+
+    // =========================================================================
+    // ARRAY GAMBAR CADANGAN (FALLBACK) BIAR 100% PASTI BEDA SEMUA
+    // =========================================================================
+    const fallbackIcons = [
+      { url: 'https://img.icons8.com/fluency/96/dashboard-layout.png', glow: '#8b5cf6' }, 
+      { url: 'https://img.icons8.com/fluency/96/data-configuration.png', glow: '#38bdf8' },
+      { url: 'https://img.icons8.com/fluency/96/rocket.png', glow: '#f43f5e' },            
+      { url: 'https://img.icons8.com/fluency/96/security-shield-green.png', glow: '#10b981' }, 
+      { url: 'https://img.icons8.com/fluency/96/globe.png', glow: '#0ea5e9' },             
+      { url: 'https://img.icons8.com/fluency/96/puzzle.png', glow: '#f59e0b' }             
+    ];
+
+    // FUNGSI PINTAR: Cocokin Kata Kunci Dulu -> Kalau Gagal, Pakai Sistem Antrian
+    function getContextualRealImage(modulName, index) {
+      const n = modulName.toLowerCase();
+      
+      // Kasir / Jual
+      if (n.includes('kasir') || n.includes('pos') || n.includes('jual') || n.includes('transaksi') || n.includes('pay')) {
+        return { url: 'https://img.icons8.com/fluency/96/cash-register.png', glow: '#10b981' };
+      }
+      
+      // == UPDATE: CETAK / SELISIH / STRUK / PRINT == 
+      if (n.includes('cetak') || n.includes('print') || n.includes('selisih') || n.includes('struk') || n.includes('resi') || n.includes('dokumen')) {
+        return { url: 'https://img.icons8.com/fluency/96/print.png', glow: '#6366f1' }; // Printer (Indigo Glow)
+      }
+
+      // Gudang / Stok / Barang
+      if (n.includes('gudang') || n.includes('stok') || n.includes('inventori') || n.includes('produk') || n.includes('barang')) {
+        return { url: 'https://img.icons8.com/fluency/96/open-box.png', glow: '#f59e0b' };
+      }
+      // Laporan / Statistik
+      if (n.includes('laporan') || n.includes('report') || n.includes('analitik') || n.includes('statistik') || n.includes('chart')) {
+        return { url: 'https://img.icons8.com/fluency/96/combo-chart.png', glow: '#8b5cf6' };
+      }
+      // Karyawan / Akun / Member
+      if (n.includes('karyawan') || n.includes('hr') || n.includes('pelanggan') || n.includes('user') || n.includes('member') || n.includes('akun')) {
+        return { url: 'https://img.icons8.com/fluency/96/user-group-man-man.png', glow: '#06b6d4' };
+      }
+      // Keuangan / Uang
+      if (n.includes('uang') || n.includes('finance') || n.includes('akuntansi') || n.includes('biaya') || n.includes('kas')) {
+        return { url: 'https://img.icons8.com/fluency/96/money-bag.png', glow: '#fbbf24' };
+      }
+      
+      // Diskon / Promo
+      if (n.includes('promo') || n.includes('diskon') || n.includes('voucher') || n.includes('sale')) {
+        return { url: 'https://img.icons8.com/fluency/96/discount.png', glow: '#ec4899' };
+      }
+
+      // Pengaturan / Sistem
+      if (n.includes('atur') || n.includes('setting') || n.includes('konfigurasi') || n.includes('sistem')) {
+        return { url: 'https://img.icons8.com/fluency/96/gear.png', glow: '#14b8a6' };
+      }
+      
+      // JIKA NAMA MODUL UNIK & GAK ADA DI KATA KUNCI DI ATAS:
+      return fallbackIcons[index % fallbackIcons.length];
+    }
+
+    async function loadModulesClient(user) {
+      const res = await fetch(`${API_URL}?action=get_modules_client&_t=${Date.now()}`);
+      const data = await res.json();
+      const container = document.getElementById('modulesContainer');
+      container.innerHTML = '';
+
+      if (data.modules && data.modules.length > 0) {
+        document.getElementById('totalModulBadge').innerText = `${data.modules.length} Nodes`;
+        
+        data.modules.forEach((mod, index) => {
+          // Ambil Gambar Nyata dengan index antrian biar pasti beda!
+          const imgData = getContextualRealImage(mod.nama_modul, index);
+          
+          const card = document.createElement('div');
+          card.className = 'module-card';
+          
+          card.innerHTML = `
+            <div class="real-icon-stage" style="--icon-glow: ${imgData.glow};">
+              <img src="${imgData.url}" class="real-mod-img" alt="${mod.nama_modul}">
+            </div>
+            
+            <h3 class="mod-title">${mod.nama_modul}</h3>
+            <p class="mod-desc">Sinkronisasi operasional 2 arah (Real-Time).</p>
+            
+            <div class="kredensial-box">
+              <span style="color:var(--text-muted);"><i class="fa-solid fa-fingerprint"></i> ID: ${user.kode_toko}</span>
+              <span style="color:var(--text-muted);"><i class="fa-solid fa-lock"></i> PIN: ***</span>
+            </div>
+
+            <button class="btn-launch-modern" onclick="openInternalModule('${mod.nama_modul}', '${mod.url}')">
+              INITIALIZE <i class="fa-solid fa-bolt" style="margin-left:4px;"></i>
+            </button>
+          `;
+          container.appendChild(card);
+        });
+      }
+    }
+
+    function openInternalModule(nama, url) {
+      document.getElementById('viewerModulTitle').innerText = nama;
+      document.getElementById('internalFrame').src = url;
+      document.getElementById('iframeViewerModal').style.display = 'flex';
+    }
+    function closeModuleViewer() {
+      document.getElementById('internalFrame').src = '';
+      document.getElementById('iframeViewerModal').style.display = 'none';
+    }
+    function handleLogout() { localStorage.removeItem('_brc_user'); location.reload(); }
+  </script>
+</body>
+</html>
