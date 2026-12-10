@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>BrandRetailCortex.store - Client Portal</title>
+  <title>BRC-TECH VOL2 - Client Portal</title>
 
   <!-- PWA COMPATIBILITY -->
   <link rel="manifest" href="manifest.json">
@@ -221,13 +221,13 @@
     <img src="logo.png" alt="Logo" style="width: 70px; height: 70px; border-radius: 18px; box-shadow: var(--card-shadow); margin-bottom: 10px;">
     <!-- REAL IMAGE LOADING -->
     <img src="https://img.icons8.com/fluency/96/artificial-intelligence.png" class="real-mod-img" style="width: 70px; height: 70px;">
-    <span style="font-size: 12px; letter-spacing: 3px; font-weight: 800; color: var(--primary);">INITIALIZING CORTEX...</span>
+    <span style="font-size: 12px; letter-spacing: 3px; font-weight: 800; color: var(--primary);">INITIALIZING BRC-TECH VOL2...</span>
   </div>
 
   <header class="top-nav">
     <div class="brand-left">
       <img src="logo.png" alt="Logo Brand" class="brand-logo-nav">
-      <span class="brand-title">CORTEX ENTERPRISE</span>
+      <span class="brand-title">BRC-TECH VOL2</span>
     </div>
     <div class="top-actions">
       <div class="toggle-box">
@@ -431,7 +431,7 @@
       
       // == UPDATE: CETAK / SELISIH / STRUK / PRINT == 
       if (n.includes('cetak') || n.includes('print') || n.includes('selisih') || n.includes('struk') || n.includes('resi') || n.includes('dokumen')) {
-        return { url: 'https://img.icons8.com/fluency/96/print.png', glow: '#6366f1' }; // Printer (Indigo Glow)
+        return { url: 'https://img.icons8.com/fluency/96/print.png', glow: '#6366f1' };
       }
 
       // Gudang / Stok / Barang
@@ -461,7 +461,6 @@
         return { url: 'https://img.icons8.com/fluency/96/gear.png', glow: '#14b8a6' };
       }
       
-      // JIKA NAMA MODUL UNIK & GAK ADA DI KATA KUNCI DI ATAS:
       return fallbackIcons[index % fallbackIcons.length];
     }
 
@@ -475,7 +474,6 @@
         document.getElementById('totalModulBadge').innerText = `${data.modules.length} Nodes`;
         
         data.modules.forEach((mod, index) => {
-          // Ambil Gambar Nyata dengan index antrian biar pasti beda!
           const imgData = getContextualRealImage(mod.nama_modul, index);
           
           const card = document.createElement('div');
